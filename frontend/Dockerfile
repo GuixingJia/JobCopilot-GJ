@@ -29,7 +29,8 @@ RUN npm run build
 FROM docker.io/library/nginx:1.27-alpine
 
 ARG APP_VERSION=dev
-LABEL maintainer="JobCopilot Labs"
+LABEL maintainer="GuixingJia"
+LABEL org.opencontainers.image.source="https://github.com/GuixingJia/JobCopilot-GJ"
 LABEL description="JobCopilot Frontend"
 LABEL org.opencontainers.image.version="${APP_VERSION}"
 

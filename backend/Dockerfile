@@ -50,7 +50,8 @@ FROM docker.io/eclipse-temurin:25-jre-alpine
 
 # 版本构建参数 / Version build argument
 ARG APP_VERSION=dev
-LABEL maintainer="JobCopilot Labs"
+LABEL maintainer="GuixingJia"
+LABEL org.opencontainers.image.source="https://github.com/GuixingJia/JobCopilot-GJ"
 LABEL description="智能求职助手 - Java后端服务"
 LABEL org.opencontainers.image.version="${APP_VERSION}"
 ENV APP_VERSION=${APP_VERSION}

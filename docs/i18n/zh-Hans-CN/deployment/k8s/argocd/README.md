@@ -31,11 +31,11 @@
 
 ### 1. 更新仓库地址
 
-编辑 `applications/` 和 `app-of-apps/` 下的所有文件，指向你的实际 Git 仓库：
+应用清单默认指向本仓库。若部署自己的 fork，请修改 `applications/` 和 `app-of-apps/` 中的仓库地址：
 
 ```yaml
 source:
-  repoURL: "https://github.com/<owner>/<repo>.git"
+  repoURL: "https://github.com/GuixingJia/JobCopilot-GJ.git"
   targetRevision: "main"  # 或发布分支/标签
 ```
 

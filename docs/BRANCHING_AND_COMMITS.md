@@ -190,12 +190,7 @@ All PRs use the template in `.github/PULL_REQUEST_TEMPLATE.md`. Required section
 
 ### Review SLAs
 
-| Priority | First Review | Approval | Escalation |
-|----------|-------------|----------|------------|
-| Hotfix | 30 min | 1 hour | Page on-call |
-| Critical | 2 hours | 4 hours | DM team lead |
-| Normal | 4 hours | 24 hours | Daily standup |
-| Low | 24 hours | 48 hours | Weekly review |
+@GuixingJia handles review and merge decisions. Review timing depends on maintainer availability; there is no team on-call rotation or guaranteed review SLA.
 
 ### Review Comment Taxonomy
 
@@ -212,16 +207,7 @@ Prefix all review comments:
 
 ### Approval Rules
 
-| Change Type | Min Approvals | Required Reviewers | Auto-merge? |
-|-------------|--------------|-------------------|------------|
-| Feature | 2 | 1 domain expert | No |
-| Bug fix | 1 | Any team member | Optional |
-| Hotfix | 1 | On-call + lead | After deploy |
-| Refactor | 2 | Original author if available | No |
-| Docs only | 1 | Any | Yes |
-| Dependency update | 1 | Security-aware reviewer | Dependabot: yes |
-| Config change | 2 | Ops + dev | No |
-| Database migration | 2 | DBA/senior + 1 dev | No |
+All changes require a PR, the four status checks below, an up-to-date branch, and resolved conversations. The required approval count is **0** so the sole maintainer can merge their own PRs. CODEOWNERS identifies @GuixingJia; code-owner approval and approval of the latest push are not mandatory. Automatic dependency merging remains disabled.
 
 ---
 
@@ -230,18 +216,20 @@ Prefix all review comments:
 ### `main` Branch
 
 ```yaml
-required_reviews: 2
-dismiss_stale_reviews: true
-require_code_owner_reviews: true
-require_signed_commits: false  # Enable when team is ready
-require_linear_history: true    # No merge commits
+require_pull_request: true
+required_reviews: 0
+dismiss_stale_reviews: false
+require_code_owner_reviews: false
+require_last_push_approval: false
+require_signed_commits: false
+require_linear_history: false
+enforce_admins: true
+require_up_to_date_branch: true
 require_status_checks:
   - "Backend Build & Test"
   - "Frontend Build & Test"
   - "AI Service Build & Test"
-  - "Security Scan"
-  - "Docker Build Test"
-restrict_push: [release-bot]
+  - "documentation-version"
 allow_force_push: false
 allow_deletions: false
 require_conversation_resolution: true
@@ -313,13 +301,13 @@ Examples:
 
 We publish **Docker images only** — no Maven Central, npm registry, or PyPI publishing.
 
-**Artifact registry:** `ghcr.io/<owner>/jobcopilot`
+**Artifact registry:** `ghcr.io/guixingjia`
 
 | Component | Image Tag | Example |
 |-----------|-----------|---------|
-| Backend | `ghcr.io/<owner>/jobcopilot/backend:vX.Y.Z` | `backend:v1.2.0` |
-| Frontend | `ghcr.io/<owner>/jobcopilot/frontend:vX.Y.Z` | `frontend:v1.2.0` |
-| AI Service | `ghcr.io/<owner>/jobcopilot/ai-service:vX.Y.Z` | `ai-service:v1.2.0` |
+| Backend | `ghcr.io/guixingjia/jobcopilot-backend:vX.Y.Z` | `backend:v1.2.0` |
+| Frontend | `ghcr.io/guixingjia/jobcopilot-frontend:vX.Y.Z` | `frontend:v1.2.0` |
+| AI Service | `ghcr.io/guixingjia/jobcopilot-ai-service:vX.Y.Z` | `ai-service:v1.2.0` |
 
 **Tag strategy:**
 - `vX.Y.Z` — exact release (immutable)
@@ -338,7 +326,7 @@ We use [release-please](https://github.com/googleapis/release-please) for zero-t
 3. Human reviews and merges the release PR
 4. Git tag `vX.Y.Z` created automatically
 5. GitHub Release published with auto-generated notes
-6. Docker images built and pushed to `ghcr.io/<owner>/jobcopilot/*:vX.Y.Z`
+6. Docker images built and pushed to `ghcr.io/guixingjia/jobcopilot-*:vX.Y.Z`
 7. **No package registry publishing** — containers are the only distribution artifact
 
 ### Hotfix Process

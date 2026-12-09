@@ -31,11 +31,11 @@
 
 ### 1. 更新倉庫位址
 
-編輯 `applications/` 和 `app-of-apps/` 下的所有檔案，指向你的實際 Git 倉庫：
+應用清單預設指向本儲存庫。若部署自己的 fork，請修改 `applications/` 與 `app-of-apps/` 中的儲存庫位址：
 
 ```yaml
 source:
-  repoURL: "https://github.com/<owner>/<repo>.git"
+  repoURL: "https://github.com/GuixingJia/JobCopilot-GJ.git"
   targetRevision: "main"  # 或发布分支/标签
 ```
 

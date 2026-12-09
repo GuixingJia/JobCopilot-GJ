@@ -183,7 +183,7 @@ helm template jobcopilot . \
 
 ```yaml
 global:
-  imageRegistry: "ghcr.io/<owner>/jobcopilot/"
+  imageRegistry: "ghcr.io/guixingjia/"
 
 backend:
   image:

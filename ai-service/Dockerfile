@@ -33,7 +33,8 @@ FROM docker.io/library/python:3.11-slim
 
 # 版本构建参数 / Version build argument
 ARG APP_VERSION=dev
-LABEL maintainer="JobCopilot Labs"
+LABEL maintainer="GuixingJia"
+LABEL org.opencontainers.image.source="https://github.com/GuixingJia/JobCopilot-GJ"
 LABEL description="JobCopilot Python AI Service"
 LABEL org.opencontainers.image.version="${APP_VERSION}"
 ENV APP_VERSION=${APP_VERSION}

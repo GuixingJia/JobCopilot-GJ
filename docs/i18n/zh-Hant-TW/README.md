@@ -3,6 +3,8 @@
 
 # JobCopilot
 
+**儲存庫與維護：** [GuixingJia/JobCopilot-GJ](https://github.com/GuixingJia/JobCopilot-GJ) 由 [@GuixingJia](https://github.com/GuixingJia) 獨立維護。本版本基於原專案 [hzhan516/JobCopilot](https://github.com/hzhan516/JobCopilot)，原有 MIT 授權條款與著作權聲明保留在 [LICENSE](../../../LICENSE) 中。
+
 **JobCopilot** 是一個面向應屆畢業生和職業轉型者的 AI 驅動平台。它能夠解析上傳的履歷，利用語義向量匹配將其與就業市場資料進行比對評估，並提供互動式 AI 助手，幫助使用者迭代最佳化履歷內容。安全的文件管理、非同步 AI 處理以及個人化推薦，幫助使用者節省時間並提高面試成功率。
 
 **部署：** 系統已通過 Docker Compose 驗證。將 `.env.example` 複製為 `.env`，配置所需值後執行 `docker compose --env-file .env up -d --build`。前端默認可透過 `http://localhost` 存取；如果配置了自訂連接埠，則透過 `http://localhost:${FRONTEND_HOST_PORT}` 存取。
@@ -130,8 +132,8 @@ AI Service / AI worker
 ### 1. 複製倉庫
 
 ```bash
-git clone <倉庫地址>
-cd JobCopilot
+git clone https://github.com/GuixingJia/JobCopilot-GJ.git
+cd JobCopilot-GJ
 ```
 
 ### 2. 配置環境變數
@@ -407,4 +409,4 @@ python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 ## 致謝
 
-感謝支持 JobCopilot 的開源專案、貢獻者和使用者。
+感謝原專案 [hzhan516/JobCopilot](https://github.com/hzhan516/JobCopilot) 的貢獻者，以及支持 JobCopilot 的開源專案、貢獻者和使用者。
