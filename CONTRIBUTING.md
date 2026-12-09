@@ -150,23 +150,24 @@ See `docs/deployment/` for detailed configuration reference.
 
 ## Branching Strategy
 
-We follow a lightweight trunk-based workflow suitable for open-source contributions:
+Contributions follow `feature/* → dev → main`. Only `dev` in `GuixingJia/JobCopilot-GJ` may open a mergeable PR into `main`; a fork branch named `dev` is not accepted.
 
 | Branch | Purpose | Protection |
 |--------|---------|------------|
-| `main` | Stable development branch and release source | Protected; requires PR + four status checks |
-| `feature/*` | New features | Short-lived; PR into `main` |
-| `fix/*` | Bug fixes | Short-lived; PR into `main` |
-| `docs/*` | Documentation-only changes | Short-lived; PR into `main` |
-| `chore/*` | Maintenance, dependencies, tooling | Short-lived; PR into `main` |
+| `main` | Stable release source | Protected; requires a same-repository `dev` PR + five status checks |
+| `dev` | Integration branch | Receives topic-branch PRs; CI runs on PRs targeting it |
+| `feature/*` | New features | Short-lived; PR into `dev` |
+| `fix/*` | Bug fixes | Short-lived; PR into `dev` |
+| `docs/*` | Documentation-only changes | Short-lived; PR into `dev` |
+| `chore/*` | Maintenance, dependencies, tooling | Short-lived; PR into `dev` |
 | `release/v*` | Optional release stabilization branch | Created only when maintainers prepare a release |
 
 ### Workflow
 
 ```bash
 # Start new feature
-git checkout main
-git pull upstream main
+git checkout dev
+git pull upstream dev
 git checkout -b feature/your-feature-name
 
 # Work, commit, push
@@ -174,7 +175,7 @@ git add .
 git commit -m "feat(matching): add vector caching for recall"
 git push origin feature/your-feature-name
 
-# Open a Pull Request against main
+# Open a Pull Request against dev
 ```
 
 ---
@@ -217,7 +218,7 @@ BREAKING CHANGE: /api/v1/* endpoints removed. Migrate to /api/v2/*.
 
 ### Before Submitting
 
-1. **Update your branch**: `git pull upstream main`
+1. **Update your branch**: `git pull upstream dev`
 2. **Run quality checks locally**:
    ```bash
    # Backend
@@ -256,11 +257,13 @@ PRs must include:
 
 ### Review Flow
 
-1. Author opens PR against `main`
-2. Required checks must pass: `Backend Build & Test`, `Frontend Build & Test`, `AI Service Build & Test`, and `documentation-version`
+1. Author opens a topic-branch PR against `dev`
+2. Run the existing quality checks: `Backend Build & Test`, `Frontend Build & Test`, `AI Service Build & Test`, and `documentation-version`
 3. @GuixingJia reviews and maintains the project; no additional approving reviewer is required for the maintainer's own PRs
 4. Address review feedback with fixup commits
-5. Maintainer squashes and merges
+5. Maintainer may squash topic PRs into `dev`, then opens `dev → main`
+6. The main PR must pass those four checks plus `Main PR Source (dev only)`, be up to date, and have resolved conversations
+7. Merge `dev → main` with a merge commit, then fast-forward `dev` to `main` to preserve shared history
 
 ---
 

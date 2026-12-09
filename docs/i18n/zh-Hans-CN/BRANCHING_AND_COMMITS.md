@@ -5,42 +5,26 @@
 本文档定义了 JobCopilot 项目的 Git 工程标准，涵盖分支策略、提交规范、代码审查流程和发布管理。
 
 > **状态：** 已采纳  
-> **范围：** JobCopilot 组织下的所有仓库  
+> **范围：** `GuixingJia/JobCopilot-GJ`
 > **语言：** 英语（主文件） | [English](../../BRANCHING_AND_COMMITS.md) | [繁體中文](../zh-Hant-TW/BRANCHING_AND_COMMITS.md)
 
 ---
 
-## 1. 分支策略：GitHub Flow
+## 1. 分支策略：`dev` 集成与 `main` 发布
 
-我们使用 **GitHub Flow** —— 一种轻量化的基于主干的模型，针对持续交付优化。
+主题分支从 `dev` 创建，并通过 PR 合并回 `dev`。只有 `GuixingJia/JobCopilot-GJ` 本仓库的 `dev` 可以合并到受保护的 `main`；其他仓库的同名分支会被拒绝。热修复和自动发布 PR 同样遵守此规则。
 
-```
-main（受保护，始终可部署）
-  ↑
-feat/123-resume-upload
-  ↑
-fix/456-login-timeout
-  ↑
-hotfix/789-connection-pool
+```text
+feature/*, fix/*, docs/*, hotfix/*
+              ↓ PR
+             dev
+              ↓ PR（五项必需检查）
+             main
 ```
 
-### 为什么选择 GitHub Flow？
-
-| 因素 | 我们的情况 | 适配度 |
-|--------|--------------|--------|
-| 贡献者模式 | 开源贡献者与维护者协作 | 强适配 |
-| 发布节奏 | 持续交付或按标签发布 | 强适配 |
-| CI/CD 成熟度 | PR 校验，可选自动发布 | 强适配 |
-| 功能开关 | 可选；大型功能建议使用 | 良好适配 |
-| 复杂度 | 低 —— `main` 加短生命周期主题分支 | 强适配 |
-
-### 被我们拒绝的替代策略
-
-| 策略 | 未采用原因 |
-|----------|-------------|
-| **GitFlow** | 对本项目来说偏重；长期存在的 `develop` 分支会增加开销 |
-| **Trunk-Based** | 需要功能开关和 >80% 覆盖率 —— 尚未就绪 |
-| **Release Flow** | 仅在后续需要长期维护多个发布线时采用 |
+- `dev` 是长期集成分支；针对它的 PR 会运行 CI。
+- `main` 是受保护的发布分支。`Main PR Source (dev only)` 使用 main 上的工作流验证来源仓库和分支，不执行 PR 代码。
+- 主题 PR 可 squash 合并到 `dev`。`dev → main` 使用 merge commit，随后将 `dev` 快进到合并后的 `main`；不要删除 `dev`。
 
 ### 分支命名规范
 
@@ -67,7 +51,7 @@ hotfix/789-connection-pool
 - 全部小写，空格用连字符替代
 - `type/` 后最多 50 个字符
 - 有 issue 编号时优先包含；否则使用清晰的短描述
-- 合并后分支自动删除（通过 GitHub 设置）
+- 检查后删除已合并的主题分支；保留 `main` 和 `dev`
 
 ### 分支生命周期目标
 
@@ -186,7 +170,7 @@ hotfix/789-connection-pool
 
 ### 批准规则
 
-所有变更必须通过 PR，满足下方四项状态检查、与 main 同步并解决讨论。必需批准数为 **0**，允许独立维护者合并自己的 PR。CODEOWNERS 指向 @GuixingJia；不强制代码所有者批准或由最后推送者以外的人批准。依赖自动合并仍处于停用状态。
+对 `main` 的变更必须来自本仓库 `dev` 的 PR，满足下方五项状态检查、与 main 同步并解决讨论。必需批准数为 **0**，允许独立维护者合并自己的 PR。CODEOWNERS 指向 @GuixingJia；不强制代码所有者批准或由最后推送者以外的人批准。依赖自动合并仍处于停用状态。
 
 ---
 
@@ -209,6 +193,7 @@ require_status_checks:
   - "Frontend Build & Test"
   - "AI Service Build & Test"
   - "documentation-version"
+  - "Main PR Source (dev only)"
 allow_force_push: false
 allow_deletions: false
 require_conversation_resolution: true
@@ -229,7 +214,7 @@ require_status_checks:
 
 ### 合并前 CI 流水线
 
-CI 在每个 PR 以及推送到 `main` 和受支持的 `release/*` 分支时运行：
+核心 CI 与文档工作流在针对 `main`、`dev` 和历史 `develop` 分支的 PR 上运行。现有 push 触发条件保持不变；来源检查仅针对目标为 `main` 的 PR。
 
 | 阶段 | 检查 | 目标时长 |
 |-------|--------|----------------|
@@ -298,11 +283,11 @@ MAJOR.MINOR.PATCH[-prerelease]
 
 我们使用 [release-please](https://github.com/googleapis/release-please) 进行零接触发布：
 
-1. 使用 conventional commits 合并 PR 到 `main`
+1. 将主题 PR 合并到 `dev`，再合并检查通过的 `dev → main` PR
 2. `release-please` 创建发布 PR，包含：
    - `package.json` / `pom.xml` 版本升级
    - `CHANGELOG.md` 更新
-3. 人工审查并合并发布 PR
+3. 人工审查发布变更并经 `dev` 集成；只有 `dev → main` 可以更新 `main`
 4. 自动创建 Git 标签 `vX.Y.Z`
 5. 发布带自动生成说明的 GitHub Release
 6. 构建并推送 Docker 镜像到 `ghcr.io/guixingjia/jobcopilot-*:vX.Y.Z`
@@ -318,7 +303,7 @@ MAJOR.MINOR.PATCH[-prerelease]
 
 3. 带 'hotfix' 标签的 PR → 加速审查（1 名审查者）
 
-4. 合并到 main 并 cherry-pick 到发布分支（如存在）
+4. 合并到 dev，再合并检查通过的 dev -> main PR；如需要，cherry-pick 到发布分支
 
 5. 立即打补丁标签：
    git tag -a v1.2.1 -m "Hotfix: resolve ..."
@@ -392,9 +377,9 @@ git config --global commit.gpgsign true
 
 ### 过期分支清理
 
-- 合并后分支自动删除（GitHub 设置）
+- 仅删除已检查且已合并的主题分支；保留 `main` 和 `dev`
 - 每月审查过期分支（>30 天）
-- `git branch -r --merged main | grep -v main | xargs -n1 git push --delete origin`
+- 使用 `git branch -r --merged main` 列出候选分支，逐一确认主题分支后再删除；不得包含 `main` 或 `dev`。
 
 ---
 
@@ -422,14 +407,14 @@ git config --global commit.gpgsign true
 
 ```bash
 # 开始功能开发
-git checkout -b feat/123-description main
+git checkout -b feat/123-description dev
 
 # 保持分支 rebase
 git fetch upstream
-git rebase upstream/main
+git rebase upstream/dev
 
 # PR 前清理
-git rebase -i upstream/main
+git rebase -i upstream/dev
 # pick → 保留
 # squash → 与前一个合并
 # fixup → 合并，丢弃信息

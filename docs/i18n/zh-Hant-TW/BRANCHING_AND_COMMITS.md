@@ -5,42 +5,26 @@
 本文檔定義了 JobCopilot 專案的 Git 工程標準，涵蓋分支策略、提交規範、程式碼審查流程和發布管理。
 
 > **狀態：** 已採納  
-> **範圍：** JobCopilot 組織下的所有倉庫  
+> **範圍：** `GuixingJia/JobCopilot-GJ`
 > **語言：** 英語（主文件） | [English](../../BRANCHING_AND_COMMITS.md) | [简体中文](../zh-Hans-CN/BRANCHING_AND_COMMITS.md)
 
 ---
 
-## 1. 分支策略：GitHub Flow
+## 1. 分支策略：`dev` 整合與 `main` 發布
 
-我們使用 **GitHub Flow** —— 一種輕量化的基於主幹的模型，針對持續交付最佳化。
+主題分支從 `dev` 建立，並透過 PR 合併回 `dev`。只有 `GuixingJia/JobCopilot-GJ` 本儲存庫的 `dev` 可以合併到受保護的 `main`；其他儲存庫的同名分支會被拒絕。熱修復與自動發布 PR 同樣遵守此規則。
 
-```
-main（受保護，始終可部署）
-  ↑
-feat/123-resume-upload
-  ↑
-fix/456-login-timeout
-  ↑
-hotfix/789-connection-pool
+```text
+feature/*, fix/*, docs/*, hotfix/*
+              ↓ PR
+             dev
+              ↓ PR（五項必需檢查）
+             main
 ```
 
-### 為什麼選擇 GitHub Flow？
-
-| 因素 | 我們的情況 | 適配度 |
-|--------|--------------|--------|
-| 團隊規模 | 3 名核心成員 | ✅ 完美適配 |
-| 發布節奏 | 持續交付或按標籤發布 | 強適配 |
-| CI/CD 成熟度 | 正在建設中（CI就緒，CD進行中） | ✅ 良好 |
-| 功能開關 | 可選；大型功能建議使用 | 良好適配 |
-| 複雜度 | 低 —— `main` 加短生命週期主題分支 | 強適配 |
-
-### 被我們拒絕的替代策略
-
-| 策略 | 未採用原因 |
-|----------|-------------|
-| **GitFlow** | 對本專案來說偏重；長期存在的 `develop` 分支會增加開銷 |
-| **Trunk-Based** | 需要功能開關和 >80% 覆蓋率 —— 尚未就緒 |
-| **Release Flow** | 僅在後續需要長期維護多個發布線時採用 |
+- `dev` 是長期整合分支；針對它的 PR 會執行 CI。
+- `main` 是受保護的發布分支。`Main PR Source (dev only)` 使用 main 上的工作流驗證來源儲存庫與分支，不執行 PR 程式碼。
+- 主題 PR 可 squash 合併到 `dev`。`dev → main` 使用 merge commit，隨後將 `dev` 快轉到合併後的 `main`；不要刪除 `dev`。
 
 ### 分支命名規範
 
@@ -67,7 +51,7 @@ hotfix/789-connection-pool
 - 全部小寫，空格用連字號替代
 - `type/` 後最多 50 個字元
 - 有 issue 編號時優先包含；否則使用清晰的短描述
-- 合併後分支自動刪除（通過 GitHub 設定）
+- 檢查後刪除已合併的主題分支；保留 `main` 和 `dev`
 
 ### 分支生命週期目標
 
@@ -186,7 +170,7 @@ hotfix/789-connection-pool
 
 ### 批准規則
 
-所有變更必須透過 PR，滿足下方四項狀態檢查、與 main 同步並解決討論。必需核准數為 **0**，允許獨立維護者合併自己的 PR。CODEOWNERS 指向 @GuixingJia；不強制程式碼擁有者核准或由最後推送者以外的人核准。相依套件自動合併仍處於停用狀態。
+對 `main` 的變更必須來自本儲存庫 `dev` 的 PR，滿足下方五項狀態檢查、與 main 同步並解決討論。必需核准數為 **0**，允許獨立維護者合併自己的 PR。CODEOWNERS 指向 @GuixingJia；不強制程式碼擁有者核准或由最後推送者以外的人核准。相依套件自動合併仍處於停用狀態。
 
 ---
 
@@ -209,6 +193,7 @@ require_status_checks:
   - "Frontend Build & Test"
   - "AI Service Build & Test"
   - "documentation-version"
+  - "Main PR Source (dev only)"
 allow_force_push: false
 allow_deletions: false
 require_conversation_resolution: true
@@ -229,7 +214,7 @@ require_status_checks:
 
 ### 合併前 CI 流水線
 
-CI 在每個 PR 以及推送到 `main` 和受支援的 `release/*` 分支時執行：
+核心 CI 與文件工作流在針對 `main`、`dev` 和歷史 `develop` 分支的 PR 上執行。現有 push 觸發條件保持不變；來源檢查僅針對目標為 `main` 的 PR。
 
 | 階段 | 檢查 | 目標時長 |
 |-------|--------|----------------|
@@ -298,11 +283,11 @@ MAJOR.MINOR.PATCH[-prerelease]
 
 我們使用 [release-please](https://github.com/googleapis/release-please) 進行零接觸發布：
 
-1. 使用 conventional commits 合併 PR 到 `main`
+1. 將主題 PR 合併到 `dev`，再合併檢查通過的 `dev → main` PR
 2. `release-please` 建立發布 PR，包含：
    - `package.json` / `pom.xml` 版本升級
    - `CHANGELOG.md` 更新
-3. 人工審查並合併發布 PR
+3. 人工審查發布變更並經 `dev` 整合；只有 `dev → main` 可以更新 `main`
 4. 自動建立 Git 標籤 `vX.Y.Z`
 5. 發布帶自動生成說明的 GitHub Release
 6. 建置並推送 Docker 鏡像到 `ghcr.io/guixingjia/jobcopilot-*:vX.Y.Z`
@@ -318,7 +303,7 @@ MAJOR.MINOR.PATCH[-prerelease]
 
 3. 帶 'hotfix' 標籤的 PR → 加速審查（1 名審查者）
 
-4. 合併到 main 並 cherry-pick 到發布分支（如存在）
+4. 合併到 dev，再合併檢查通過的 dev -> main PR；如需要，cherry-pick 到發布分支
 
 5. 立即打補丁標籤：
    git tag -a v1.2.1 -m "Hotfix: resolve ..."
@@ -392,9 +377,9 @@ git config --global commit.gpgsign true
 
 ### 過期分支清理
 
-- 合併後分支自動刪除（GitHub 設定）
+- 僅刪除已檢查且已合併的主題分支；保留 `main` 和 `dev`
 - 每月審查過期分支（>30 天）
-- `git branch -r --merged main | grep -v main | xargs -n1 git push --delete origin`
+- 使用 `git branch -r --merged main` 列出候選分支，逐一確認主題分支後再刪除；不得包含 `main` 或 `dev`。
 
 ---
 
@@ -422,14 +407,14 @@ git config --global commit.gpgsign true
 
 ```bash
 # 開始功能開發
-git checkout -b feat/123-description main
+git checkout -b feat/123-description dev
 
 # 保持分支 rebase
 git fetch upstream
-git rebase upstream/main
+git rebase upstream/dev
 
 # PR 前清理
-git rebase -i upstream/main
+git rebase -i upstream/dev
 # pick → 保留
 # squash → 與前一個合併
 # fixup → 合併，丟棄資訊

@@ -5,41 +5,25 @@
 This document defines the Git engineering standards for the JobCopilot project. It covers branching strategy, commit conventions, code review workflows, and release management.
 
 > **Status:** Accepted  
-> **Scope:** All repositories under the JobCopilot organization
+> **Scope:** `GuixingJia/JobCopilot-GJ`
 
 ---
 
-## 1. Branching Strategy: GitHub Flow
+## 1. Branching Strategy: `dev` Integration and `main` Releases
 
-We use **GitHub Flow** — a lightweight, trunk-based branching model optimized for continuous delivery.
+Topic branches are created from `dev` and merged back through PRs. Only `dev` in `GuixingJia/JobCopilot-GJ` may merge into protected `main`; fork branches with the same name are rejected. This also applies to hotfix and automated release PRs.
 
-```
-main (protected, always deployable)
-  ↑
-feat/123-resume-upload
-  ↑
-fix/456-login-timeout
-  ↑
-hotfix/789-connection-pool
+```text
+feature/*, fix/*, docs/*, hotfix/*
+              ↓ PR
+             dev
+              ↓ PR (five required checks)
+             main
 ```
 
-### Why GitHub Flow?
-
-| Factor | Our Situation | Fit |
-|--------|--------------|-----|
-| Contributor model | Open-source contributors and maintainers | Strong fit |
-| Release cadence | Continuous delivery or tagged releases | Strong fit |
-| CI/CD maturity | PR validation with optional release automation | Strong fit |
-| Feature flags | Optional; recommended for large features | Good fit |
-| Complexity | Low -- simple trunk plus short-lived topic branches | Strong fit |
-
-### Alternative Strategies We Rejected
-
-| Strategy | Why Not Used |
-|----------|-------------|
-| **GitFlow** | Too heavy for this project; a long-lived `develop` branch adds overhead without clear value |
-| **Trunk-Based** | Requires feature flags and >80% coverage — not ready yet |
-| **Release Flow** | Use only if the project later needs long-lived release trains |
+- `dev` is the long-lived integration branch; CI runs on PRs targeting it.
+- `main` is the protected release branch. `Main PR Source (dev only)` validates the source repository and branch using the workflow on `main`, without executing PR code.
+- Topic PRs may be squash-merged into `dev`. Use a merge commit for `dev → main`, then fast-forward `dev` to the merged `main`; do not delete `dev`.
 
 ### Branch Naming Convention
 
@@ -66,7 +50,7 @@ hotfix/789-connection-pool
 - All lowercase, hyphens for spaces
 - Maximum 50 characters after `type/`
 - Include the issue number when available; otherwise use a clear short description
-- Branches deleted automatically after merge (via GitHub setting)
+- Delete merged topic branches after review; retain `main` and `dev`
 
 ### Branch Lifetime Targets
 
@@ -207,7 +191,7 @@ Prefix all review comments:
 
 ### Approval Rules
 
-All changes require a PR, the four status checks below, an up-to-date branch, and resolved conversations. The required approval count is **0** so the sole maintainer can merge their own PRs. CODEOWNERS identifies @GuixingJia; code-owner approval and approval of the latest push are not mandatory. Automatic dependency merging remains disabled.
+Changes to `main` require a PR from this repository's `dev`, the five status checks below, an up-to-date branch, and resolved conversations. The required approval count is **0** so the sole maintainer can merge their own PRs. CODEOWNERS identifies @GuixingJia; code-owner approval and approval of the latest push are not mandatory. Automatic dependency merging remains disabled.
 
 ---
 
@@ -230,6 +214,7 @@ require_status_checks:
   - "Frontend Build & Test"
   - "AI Service Build & Test"
   - "documentation-version"
+  - "Main PR Source (dev only)"
 allow_force_push: false
 allow_deletions: false
 require_conversation_resolution: true
@@ -250,7 +235,7 @@ require_status_checks:
 
 ### Pre-merge CI Pipeline
 
-Our CI runs on every PR and push to `main` and supported `release/*` branches:
+The core CI and documentation workflows run on PRs targeting `main`, `dev`, and the legacy `develop` branch. Existing push triggers remain unchanged; source validation runs only for PRs targeting `main`.
 
 | Stage | Checks | Target Duration |
 |-------|--------|----------------|
@@ -319,11 +304,11 @@ We publish **Docker images only** — no Maven Central, npm registry, or PyPI pu
 
 We use [release-please](https://github.com/googleapis/release-please) for zero-touch releases:
 
-1. Merge PRs to `main` with conventional commits
+1. Merge topic PRs to `dev`, then merge a checked `dev → main` PR
 2. `release-please` creates a release PR with:
    - Version bump in `package.json` / `pom.xml`
    - `CHANGELOG.md` update
-3. Human reviews and merges the release PR
+3. Human reviews release changes through `dev`; only `dev → main` may update `main`
 4. Git tag `vX.Y.Z` created automatically
 5. GitHub Release published with auto-generated notes
 6. Docker images built and pushed to `ghcr.io/guixingjia/jobcopilot-*:vX.Y.Z`
@@ -339,7 +324,7 @@ We use [release-please](https://github.com/googleapis/release-please) for zero-t
 
 3. PR with 'hotfix' label → expedited review (1 reviewer)
 
-4. Merge to main AND cherry-pick to release branch (if exists)
+4. Merge into dev, then merge a checked dev -> main PR; cherry-pick to a release branch if needed
 
 5. Tag patch release immediately:
    git tag -a v1.2.1 -m "Hotfix: resolve ..."
@@ -413,9 +398,9 @@ git config --global commit.gpgsign true
 
 ### Stale Branch Cleanup
 
-- Branches auto-delete after merge (GitHub setting)
+- Delete only reviewed, merged topic branches; retain `main` and `dev`
 - Monthly review of stale branches (>30 days old)
-- `git branch -r --merged main | grep -v main | xargs -n1 git push --delete origin`
+- List candidates with `git branch -r --merged main`; review each topic branch before deleting it. Never include `main` or `dev`.
 
 ---
 
@@ -443,14 +428,14 @@ Track weekly at: `.github/health-dashboard.md`
 
 ```bash
 # Start feature
-git checkout -b feat/123-description main
+git checkout -b feat/123-description dev
 
 # Keep branch rebased
 git fetch upstream
-git rebase upstream/main
+git rebase upstream/dev
 
 # Clean up before PR
-git rebase -i upstream/main
+git rebase -i upstream/dev
 # pick → keep
 # squash → combine with previous
 # fixup → combine, discard message

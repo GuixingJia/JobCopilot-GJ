@@ -150,23 +150,24 @@ uvicorn app.main:app --reload
 
 ## 分支策略
 
-我们采用适合开源协作的轻量主干开发流程：
+贡献流程为 `feature/* → dev → main`。只有 `GuixingJia/JobCopilot-GJ` 本仓库的 `dev` 可以通过 PR 合并到 `main`；其他仓库中同名的 `dev` 不被接受。
 
 | 分支 | 用途 | 保护规则 |
 |--------|---------|------------|
-| `main` | 稳定开发分支和发布来源 | 受保护；需要 PR + 四项状态检查 |
-| `feature/*` | 新功能 | 短生命周期分支；通过 PR 合并到 `main` |
-| `fix/*` | Bug 修复 | 短生命周期分支；通过 PR 合并到 `main` |
-| `docs/*` | 仅文档变更 | 短生命周期分支；通过 PR 合并到 `main` |
-| `chore/*` | 维护、依赖、工具链变更 | 短生命周期分支；通过 PR 合并到 `main` |
+| `main` | 稳定发布来源 | 受保护；需要本仓库的 `dev` PR + 五项状态检查 |
+| `dev` | 集成分支 | 接收主题分支 PR；针对该分支的 PR 会运行 CI |
+| `feature/*` | 新功能 | 短生命周期分支；通过 PR 合并到 `dev` |
+| `fix/*` | Bug 修复 | 短生命周期分支；通过 PR 合并到 `dev` |
+| `docs/*` | 仅文档变更 | 短生命周期分支；通过 PR 合并到 `dev` |
+| `chore/*` | 维护、依赖、工具链变更 | 短生命周期分支；通过 PR 合并到 `dev` |
 | `release/v*` | 可选的发布稳定分支 | 仅在维护者准备发布时创建 |
 
 ### 工作流程
 
 ```bash
 # 开始新功能
-git checkout main
-git pull upstream main
+git checkout dev
+git pull upstream dev
 git checkout -b feature/your-feature-name
 
 # 工作、提交、推送
@@ -174,7 +175,7 @@ git add .
 git commit -m "feat(matching): add vector caching for recall"
 git push origin feature/your-feature-name
 
-# 针对 main 开启 Pull Request
+# 针对 dev 开启 Pull Request
 ```
 
 ---
@@ -217,7 +218,7 @@ BREAKING CHANGE: /api/v1/* 端点已移除。请迁移至 /api/v2/*。
 
 ### 提交前
 
-1. **更新分支**：`git pull upstream main`
+1. **更新分支**：`git pull upstream dev`
 2. **本地运行质量检查**：
    ```bash
    # 后端
@@ -256,11 +257,13 @@ PR 必须包含：
 
 ### 审查流程
 
-1. 作者针对 `main` 开启 PR
-2. 必需检查必须通过：`Backend Build & Test`、`Frontend Build & Test`、`AI Service Build & Test` 和 `documentation-version`
+1. 作者从主题分支针对 `dev` 开启 PR
+2. 运行现有质量检查：`Backend Build & Test`、`Frontend Build & Test`、`AI Service Build & Test` 和 `documentation-version`
 3. @GuixingJia 负责审查和维护；维护者自己的 PR 不强制要求另一名批准者
 4. 使用 fixup 提交处理审查反馈
-5. 维护者 squash 合并
+5. 维护者可将主题 PR squash 合并到 `dev`，再发起 `dev → main`
+6. main PR 必须通过上述四项检查和 `Main PR Source (dev only)`，与 main 同步并解决所有讨论
+7. `dev → main` 使用 merge commit 合并，再将 `dev` 快进到 `main`，保留共同历史
 
 ---
 
