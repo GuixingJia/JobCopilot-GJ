@@ -1,0 +1,33 @@
+name: Main PR Source Policy
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+# This workflow validates event metadata only. Never check out or execute PR code.
+permissions: {}
+
+concurrency:
+  group: main-pr-source-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  source-policy:
+    name: Main PR Source (dev only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require dev from this repository
+        env:
+          SOURCE_BRANCH: ${{ github.event.pull_request.head.ref }}
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          TARGET_BRANCH: ${{ github.event.pull_request.base.ref }}
+          TARGET_REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          if [[ "$TARGET_BRANCH" != "main" || "$SOURCE_BRANCH" != "dev" || "$SOURCE_REPOSITORY" != "$TARGET_REPOSITORY" ]]; then
+            echo "::error::Only a pull request from this repository's dev branch may merge into main."
+            exit 1
+          fi
+          echo "Allowed: this repository's dev branch targets main."
