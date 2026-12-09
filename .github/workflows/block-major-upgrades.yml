@@ -71,7 +71,7 @@
 #                 '',
 #                 'This PR proposes a **major version upgrade**. Per project policy, we do **not** accept major version bumps from Dependabot automatically, because they may introduce unpredictable breaking changes and integration risk.',
 #                 '',
-#                 'If this major upgrade is required (for example, to address a CVE), please open a regular pull request with a compatibility assessment and go through the standard two-person review process.',
+#                 'If this major upgrade is required (for example, to address a CVE), please open a regular pull request with a compatibility assessment and complete the maintainer assessment and required status checks.',
 #                 '',
 #                 'Closing this automated PR. Thank you!'
 #               ].join('\n')

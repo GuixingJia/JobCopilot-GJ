@@ -31,11 +31,11 @@ This directory provides ArgoCD `Application` manifests for managing the JobCopil
 
 ### 1. Update Repository URLs
 
-Edit all files under `applications/` and `app-of-apps/` to point to your actual Git repository:
+The application manifests point to this repository by default. When deploying your own fork, update the URLs under `applications/` and `app-of-apps/`:
 
 ```yaml
 source:
-  repoURL: "https://github.com/<owner>/<repo>.git"
+  repoURL: "https://github.com/GuixingJia/JobCopilot-GJ.git"
   targetRevision: "main"  # or a release branch/tag
 ```
 

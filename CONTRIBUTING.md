@@ -1,5 +1,7 @@
 # Contributing to JobCopilot
 
+This repository is independently maintained by [@GuixingJia](https://github.com/GuixingJia). Submit issues and pull requests to [GuixingJia/JobCopilot-GJ](https://github.com/GuixingJia/JobCopilot-GJ); the original project is credited in [README.md](README.md).
+
 > **Language**: English | [简体中文](./docs/i18n/zh-Hans-CN/CONTRIBUTING.md) | [繁體中文](./docs/i18n/zh-Hant-TW/CONTRIBUTING.md)
 
 Thank you for your interest in contributing to JobCopilot! This document provides guidelines and instructions to help you get started.
@@ -58,7 +60,7 @@ git clone <your-fork-url>
 cd <repository-name>
 
 # Add upstream remote
-git remote add upstream <upstream-repository-url>
+git remote add upstream https://github.com/GuixingJia/JobCopilot-GJ.git
 ```
 
 ---
@@ -152,7 +154,7 @@ We follow a lightweight trunk-based workflow suitable for open-source contributi
 
 | Branch | Purpose | Protection |
 |--------|---------|------------|
-| `main` | Stable development branch and release source | Protected; requires PR + review |
+| `main` | Stable development branch and release source | Protected; requires PR + four status checks |
 | `feature/*` | New features | Short-lived; PR into `main` |
 | `fix/*` | Bug fixes | Short-lived; PR into `main` |
 | `docs/*` | Documentation-only changes | Short-lived; PR into `main` |
@@ -255,8 +257,8 @@ PRs must include:
 ### Review Flow
 
 1. Author opens PR against `main`
-2. CI checks must pass (build, test, lint, security scan)
-3. At least one maintainer review required
+2. Required checks must pass: `Backend Build & Test`, `Frontend Build & Test`, `AI Service Build & Test`, and `documentation-version`
+3. @GuixingJia reviews and maintains the project; no additional approving reviewer is required for the maintainer's own PRs
 4. Address review feedback with fixup commits
 5. Maintainer squashes and merges
 
@@ -400,13 +402,13 @@ ruff format .           # Format
 ## Community
 
 - **Issues**: Use GitHub Issues for bug reports and feature requests
-- **Discussions**: Use GitHub Discussions for questions and ideas
+- **Questions**: Use [GitHub Issues](https://github.com/GuixingJia/JobCopilot-GJ/issues) for questions and ideas; Discussions is not enabled
 - **Security**: Report security vulnerabilities privately to maintainers
 
 ---
 
 ## Questions?
 
-If anything is unclear, open a [GitHub Discussion](https://github.com/<owner>/<repo>/discussions) or ask in an issue. We're here to help.
+If anything is unclear, open a [GitHub Issue](https://github.com/GuixingJia/JobCopilot-GJ/issues) in this repository.
 
 **Thank you for contributing! 🚀**

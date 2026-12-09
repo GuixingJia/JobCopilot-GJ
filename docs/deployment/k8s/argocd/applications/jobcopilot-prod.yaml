@@ -14,7 +14,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: "https://github.com/<owner>/<repo>.git"
+    repoURL: "https://github.com/GuixingJia/JobCopilot-GJ.git"
     targetRevision: "main"
     path: docs/deployment/k8s/helm/jobcopilot
     helm:

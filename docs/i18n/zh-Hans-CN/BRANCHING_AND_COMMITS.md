@@ -169,12 +169,7 @@ hotfix/789-connection-pool
 
 ### 审查 SLA
 
-| 优先级 | 首次审查 | 批准 | 升级 |
-|----------|-------------|----------|------------|
-| Hotfix | 30 分钟 | 1 小时 | 通知 on-call |
-| Critical | 2 小时 | 4 小时 | DM 团队负责人 |
-| Normal | 4 小时 | 24 小时 | 每日站会 |
-| Low | 24 小时 | 48 小时 | 每周审查 |
+@GuixingJia 负责审查和合并决策。处理时间取决于维护者的可用时间；本仓库没有团队值班轮换或固定审查时限承诺。
 
 ### 审查评论分类
 
@@ -191,16 +186,7 @@ hotfix/789-connection-pool
 
 ### 批准规则
 
-| 变更类型 | 最少批准数 | 要求审查者 | 自动合并？ |
-|-------------|--------------|-------------------|------------|
-| Feature | 2 | 1 名领域专家 | 否 |
-| Bug fix | 1 | 任何团队成员 | 可选 |
-| Hotfix | 1 | On-call + 负责人 | 部署后 |
-| Refactor | 2 | 原作者（如可用） | 否 |
-| Docs only | 1 | 任何人 | 是 |
-| Dependency update | 1 | 安全意识审查者 | Dependabot: 是 |
-| Config change | 2 | Ops + dev | 否 |
-| Database migration | 2 | DBA/资深 + 1 名开发 | 否 |
+所有变更必须通过 PR，满足下方四项状态检查、与 main 同步并解决讨论。必需批准数为 **0**，允许独立维护者合并自己的 PR。CODEOWNERS 指向 @GuixingJia；不强制代码所有者批准或由最后推送者以外的人批准。依赖自动合并仍处于停用状态。
 
 ---
 
@@ -209,18 +195,20 @@ hotfix/789-connection-pool
 ### `main` 分支
 
 ```yaml
-required_reviews: 2
-dismiss_stale_reviews: true
-require_code_owner_reviews: true
-require_signed_commits: false  # 团队就绪后启用
-require_linear_history: true    # 无合并提交
+require_pull_request: true
+required_reviews: 0
+dismiss_stale_reviews: false
+require_code_owner_reviews: false
+require_last_push_approval: false
+require_signed_commits: false
+require_linear_history: false
+enforce_admins: true
+require_up_to_date_branch: true
 require_status_checks:
   - "Backend Build & Test"
   - "Frontend Build & Test"
   - "AI Service Build & Test"
-  - "Security Scan"
-  - "Docker Build Test"
-restrict_push: [release-bot]
+  - "documentation-version"
 allow_force_push: false
 allow_deletions: false
 require_conversation_resolution: true
@@ -292,13 +280,13 @@ MAJOR.MINOR.PATCH[-prerelease]
 
 我们**只发布 Docker 镜像** —— 不发布到 Maven Central、npm registry 或 PyPI。
 
-**制品仓库：** `ghcr.io/<owner>/jobcopilot`
+**制品仓库：** `ghcr.io/guixingjia`
 
 | 组件 | 镜像标签 | 示例 |
 |-----------|-----------|---------|
-| 后端 | `ghcr.io/<owner>/jobcopilot/backend:vX.Y.Z` | `backend:v1.2.0` |
-| 前端 | `ghcr.io/<owner>/jobcopilot/frontend:vX.Y.Z` | `frontend:v1.2.0` |
-| AI 服务 | `ghcr.io/<owner>/jobcopilot/ai-service:vX.Y.Z` | `ai-service:v1.2.0` |
+| 后端 | `ghcr.io/guixingjia/jobcopilot-backend:vX.Y.Z` | `backend:v1.2.0` |
+| 前端 | `ghcr.io/guixingjia/jobcopilot-frontend:vX.Y.Z` | `frontend:v1.2.0` |
+| AI 服务 | `ghcr.io/guixingjia/jobcopilot-ai-service:vX.Y.Z` | `ai-service:v1.2.0` |
 
 **标签策略：**
 - `vX.Y.Z` —— 精确发布（不可变）
@@ -317,7 +305,7 @@ MAJOR.MINOR.PATCH[-prerelease]
 3. 人工审查并合并发布 PR
 4. 自动创建 Git 标签 `vX.Y.Z`
 5. 发布带自动生成说明的 GitHub Release
-6. 构建并推送 Docker 镜像到 `ghcr.io/<owner>/jobcopilot/*:vX.Y.Z`
+6. 构建并推送 Docker 镜像到 `ghcr.io/guixingjia/jobcopilot-*:vX.Y.Z`
 7. **不发布到包管理器** —— 容器是唯一的分发制品
 
 ### 热修复流程

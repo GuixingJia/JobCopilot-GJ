@@ -3,6 +3,8 @@
 
 # JobCopilot
 
+**Repository and maintenance:** [GuixingJia/JobCopilot-GJ](https://github.com/GuixingJia/JobCopilot-GJ) is independently maintained by [@GuixingJia](https://github.com/GuixingJia). This version is based on the original [hzhan516/JobCopilot](https://github.com/hzhan516/JobCopilot) project. The original MIT license and copyright notice are preserved in [LICENSE](LICENSE).
+
 **JobCopilot** is an AI-powered platform for new graduates and career changers. It parses uploaded resumes, evaluates them against job market data using semantic vector matching, and provides an interactive AI copilot to iteratively improve resume content. Secure document management, asynchronous AI processing, and personalized recommendations save users time and improve interview rates.
 
 **Deployment:** The system is verified through Docker Compose. Copy `.env.example` to `.env`, configure the required values, then run `docker compose --env-file .env up -d --build`. The frontend is available at `http://localhost` by default, or `http://localhost:${FRONTEND_HOST_PORT}` if a custom port is configured.
@@ -130,8 +132,8 @@ The backend adopts **Hexagonal Architecture / Domain-Driven Design (DDD)** with 
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
-cd JobCopilot
+git clone https://github.com/GuixingJia/JobCopilot-GJ.git
+cd JobCopilot-GJ
 ```
 
 ### 2. Configure Environment Variables
@@ -406,4 +408,4 @@ Distributed under the MIT License. See [LICENSE](LICENSE) for details.
 
 ## Acknowledgments
 
-Thanks to the open-source projects, contributors, and users that make JobCopilot possible.
+Thanks to the contributors of the original [hzhan516/JobCopilot](https://github.com/hzhan516/JobCopilot) project, and to the open-source projects, contributors, and users that make JobCopilot possible.

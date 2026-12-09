@@ -14,9 +14,9 @@ keywords:
   - spring-boot
   - fastapi
   - pgvector
-home: https://github.com/<owner>/<repo>
+home: https://github.com/GuixingJia/JobCopilot-GJ
 sources:
-  - https://github.com/<owner>/<repo>
+  - https://github.com/GuixingJia/JobCopilot-GJ
 maintainers:
-  - name: jobcopilot Labs
-    email: team@jobcopilot.io
+  - name: GuixingJia
+    url: https://github.com/GuixingJia

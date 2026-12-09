@@ -1,5 +1,7 @@
 # 貢獻指南
 
+本儲存庫由 [@GuixingJia](https://github.com/GuixingJia) 獨立維護。請向 [GuixingJia/JobCopilot-GJ](https://github.com/GuixingJia/JobCopilot-GJ) 提交 Issue 與 PR；原專案來源見 [README.md](README.md)。
+
 > **語言**: [English](../../../CONTRIBUTING.md) | [簡體中文](../zh-Hans-CN/CONTRIBUTING.md) | **繁體中文**
 
 感謝您對 JobCopilot 的興趣！本文件提供指南和說明，幫助您快速上手。
@@ -58,7 +60,7 @@ git clone <your-fork-url>
 cd <repository-name>
 
 # 添加上游遠端儲存庫
-git remote add upstream <upstream-repository-url>
+git remote add upstream https://github.com/GuixingJia/JobCopilot-GJ.git
 ```
 
 ---
@@ -152,7 +154,7 @@ uvicorn app.main:app --reload
 
 | 分支 | 用途 | 保護規則 |
 |--------|---------|------------|
-| `main` | 穩定開發分支和發布來源 | 受保護；需要 PR + 審查 |
+| `main` | 穩定開發分支和發布來源 | 受保護；需要 PR + 四項狀態檢查 |
 | `feature/*` | 新功能 | 短生命週期分支；透過 PR 合併到 `main` |
 | `fix/*` | Bug 修復 | 短生命週期分支；透過 PR 合併到 `main` |
 | `docs/*` | 僅文件變更 | 短生命週期分支；透過 PR 合併到 `main` |
@@ -255,8 +257,8 @@ PR 必須包含：
 ### 審查流程
 
 1. 作者針對 `main` 開啟 PR
-2. CI 檢查必須通過（建置、測試、Lint、安全掃描）
-3. 至少需要一個維護者審查
+2. 必需檢查必須通過：`Backend Build & Test`、`Frontend Build & Test`、`AI Service Build & Test` 與 `documentation-version`
+3. @GuixingJia 負責審查與維護；維護者自己的 PR 不強制要求另一名核准者
 4. 使用 fixup 提交處理審查回饋
 5. 維護者 squash 合併
 
@@ -400,13 +402,13 @@ ruff format .           # 格式化
 ## 社群
 
 - **Issues**：使用 GitHub Issues 提交 Bug 報告和功能請求
-- **Discussions**：使用 GitHub Discussions 提問和交流想法
+- **提問**：透過 [GitHub Issues](https://github.com/GuixingJia/JobCopilot-GJ/issues) 提問與交流想法；本儲存庫未啟用 Discussions
 - **安全漏洞**：私信維護者報告安全漏洞
 
 ---
 
 ## 有疑問？
 
-如有任何不清楚的地方，請開啟 [GitHub Discussion](https://github.com/<owner>/<repo>/discussions) 或在 Issue 中提問。我們很樂意幫助。
+如有任何不清楚的地方，請在本儲存庫的 [GitHub Issues](https://github.com/GuixingJia/JobCopilot-GJ/issues) 中提問。
 
 **感謝貢獻！🚀**

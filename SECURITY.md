@@ -13,11 +13,11 @@
 If you discover a security vulnerability in JobCopilot, please report it privately. Do **not** open a public issue.
 
 **Preferred channel:** Use GitHub private vulnerability reporting:
-`https://github.com/<owner>/<repo>/security/advisories/new`
+`https://github.com/GuixingJia/JobCopilot-GJ/security/advisories/new`
 
-If private vulnerability reporting is not available for your fork or mirror, contact the maintainers through a private channel and include enough detail to reproduce and assess the issue.
+Private vulnerability reporting is not currently enabled for this repository. Request a private reporting channel from [@GuixingJia](https://github.com/GuixingJia) without posting vulnerability details, credentials, or an exploit in public. The link above can be used once private reporting is enabled.
 
-We aim to respond within **48 hours** and will work with you to validate, prioritize, and fix the issue.
+@GuixingJia coordinates validation, prioritization, and fixes with the reporter. Response timing depends on maintainer availability.
 
 ## Security Practices
 
@@ -42,7 +42,7 @@ We aim to respond within **48 hours** and will work with you to validate, priori
 
 ## Disclosure Policy
 
-- Reporter receives confirmation within 48 hours.
+- The maintainer confirms receipt and coordinates next steps with the reporter.
 - Patch prepared and validated internally.
 - Fix released in the next patch version.
 - Public disclosure (CVE/advisory) coordinated with the reporter after 30 days or sooner by mutual agreement.

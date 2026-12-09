@@ -169,12 +169,7 @@ hotfix/789-connection-pool
 
 ### 審查 SLA
 
-| 優先級 | 首次審查 | 批准 | 升級 |
-|----------|-------------|----------|------------|
-| Hotfix | 30 分鐘 | 1 小時 | 通知 on-call |
-| Critical | 2 小時 | 4 小時 | DM 團隊負責人 |
-| Normal | 4 小時 | 24 小時 | 每日站會 |
-| Low | 24 小時 | 48 小時 | 每週審查 |
+@GuixingJia 負責審查與合併決策。處理時間取決於維護者的可用時間；本儲存庫沒有團隊值班輪替或固定審查時限承諾。
 
 ### 審查評論分類
 
@@ -191,16 +186,7 @@ hotfix/789-connection-pool
 
 ### 批准規則
 
-| 變更類型 | 最少批准數 | 要求審查者 | 自動合併？ |
-|-------------|--------------|-------------------|------------|
-| Feature | 2 | 1 名領域專家 | 否 |
-| Bug fix | 1 | 任何團隊成員 | 可選 |
-| Hotfix | 1 | On-call + 負責人 | 部署後 |
-| Refactor | 2 | 原作者（如可用） | 否 |
-| Docs only | 1 | 任何人 | 是 |
-| Dependency update | 1 | 安全意識審查者 | Dependabot: 是 |
-| Config change | 2 | Ops + dev | 否 |
-| Database migration | 2 | DBA/資深 + 1 名開發 | 否 |
+所有變更必須透過 PR，滿足下方四項狀態檢查、與 main 同步並解決討論。必需核准數為 **0**，允許獨立維護者合併自己的 PR。CODEOWNERS 指向 @GuixingJia；不強制程式碼擁有者核准或由最後推送者以外的人核准。相依套件自動合併仍處於停用狀態。
 
 ---
 
@@ -209,18 +195,20 @@ hotfix/789-connection-pool
 ### `main` 分支
 
 ```yaml
-required_reviews: 2
-dismiss_stale_reviews: true
-require_code_owner_reviews: true
-require_signed_commits: false  # 團隊就緒後啟用
-require_linear_history: true    # 無合併提交
+require_pull_request: true
+required_reviews: 0
+dismiss_stale_reviews: false
+require_code_owner_reviews: false
+require_last_push_approval: false
+require_signed_commits: false
+require_linear_history: false
+enforce_admins: true
+require_up_to_date_branch: true
 require_status_checks:
   - "Backend Build & Test"
   - "Frontend Build & Test"
   - "AI Service Build & Test"
-  - "Security Scan"
-  - "Docker Build Test"
-restrict_push: [release-bot]
+  - "documentation-version"
 allow_force_push: false
 allow_deletions: false
 require_conversation_resolution: true
@@ -292,13 +280,13 @@ MAJOR.MINOR.PATCH[-prerelease]
 
 我們**只發布 Docker 鏡像** —— 不發布到 Maven Central、npm registry 或 PyPI。
 
-**製品倉庫：** `ghcr.io/<owner>/jobcopilot`
+**製品倉庫：** `ghcr.io/guixingjia`
 
 | 組件 | 鏡像標籤 | 範例 |
 |-----------|-----------|---------|
-| 後端 | `ghcr.io/<owner>/jobcopilot/backend:vX.Y.Z` | `backend:v1.2.0` |
-| 前端 | `ghcr.io/<owner>/jobcopilot/frontend:vX.Y.Z` | `frontend:v1.2.0` |
-| AI 服務 | `ghcr.io/<owner>/jobcopilot/ai-service:vX.Y.Z` | `ai-service:v1.2.0` |
+| 後端 | `ghcr.io/guixingjia/jobcopilot-backend:vX.Y.Z` | `backend:v1.2.0` |
+| 前端 | `ghcr.io/guixingjia/jobcopilot-frontend:vX.Y.Z` | `frontend:v1.2.0` |
+| AI 服務 | `ghcr.io/guixingjia/jobcopilot-ai-service:vX.Y.Z` | `ai-service:v1.2.0` |
 
 **標籤策略：**
 - `vX.Y.Z` —— 精確發布（不可變）
@@ -317,7 +305,7 @@ MAJOR.MINOR.PATCH[-prerelease]
 3. 人工審查並合併發布 PR
 4. 自動建立 Git 標籤 `vX.Y.Z`
 5. 發布帶自動生成說明的 GitHub Release
-6. 建置並推送 Docker 鏡像到 `ghcr.io/<owner>/jobcopilot/*:vX.Y.Z`
+6. 建置並推送 Docker 鏡像到 `ghcr.io/guixingjia/jobcopilot-*:vX.Y.Z`
 7. **不發布到套件管理器** —— 容器是唯一的分發製品
 
 ### 熱修復流程

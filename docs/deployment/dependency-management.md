@@ -2,7 +2,7 @@
 
 > [English](dependency-management.md) | [简体中文](../i18n/zh-Hans-CN/deployment/dependency-management.md) | [繁體中文](../i18n/zh-Hant-TW/deployment/dependency-management.md)
 
-This document defines how JobCopilot manages automated dependency updates from Dependabot and how the team should handle CVE fixes, major version bumps, and routine upgrades.
+This document defines dependency maintenance for [GuixingJia/JobCopilot-GJ](https://github.com/GuixingJia/JobCopilot-GJ), maintained by @GuixingJia. The Dependabot configuration is currently commented out, and the major-upgrade blocking and auto-merge workflows are disabled. Dependency changes are handled through manually reviewed PRs.
 
 ---
 
@@ -10,10 +10,10 @@ This document defines how JobCopilot manages automated dependency updates from D
 
 | Update type | Source | Review required | Auto-merge | Notes |
 |---|---|---|---|---|
-| **Patch** (`X.Y.Z → X.Y.Z+1`) | Dependabot | No | Yes | Security and bug fixes with low risk. |
-| **Minor** (`X.Y → X.Y+1`) | Dependabot | 1 person | No | Must check release notes for behavior changes. |
-| **Major** (`X → X+1`) | Dependabot | N/A | N/A | **Automatically closed.** Open a regular PR with a compatibility assessment if truly needed. |
-| **CVE emergency fix** | Manual PR | 2 persons | No | May require major bump; must include impact analysis and regression plan. |
+| **Patch** (`X.Y.Z → X.Y.Z+1`) | Manual PR | Maintainer assessment + required checks | No | Security and bug fixes with low risk. |
+| **Minor** (`X.Y → X.Y+1`) | Manual PR | Maintainer assessment + required checks | No | Check release notes for behavior changes. |
+| **Major** (`X → X+1`) | Manual PR | Compatibility assessment + required checks | No | Include a migration and regression plan. |
+| **CVE emergency fix** | Manual PR | Maintainer assessment + required checks | No | Include impact analysis and a regression plan. |
 
 ---
 
@@ -26,20 +26,20 @@ Major version upgrades can introduce:
 - Unplanned migration work (e.g., Spring Boot major upgrades, React major upgrades).
 - Extra regression testing effort across backend, frontend, and AI service.
 
-To keep `main` stable and predictable, **Dependabot is configured to ignore `semver-major` updates** and an automated workflow closes any major Dependabot PR that slips through.
+The preserved Dependabot template ignores `semver-major` updates, but it is inactive. The disabled blocking workflow does not close PRs. The maintainer evaluates major upgrades explicitly before merging.
 
 If a major upgrade is genuinely required (e.g., to fix a CVE with no patched minor version), open a normal pull request that includes:
 
 1. A clear rationale (CVE ID, performance need, or EOL timeline).
 2. A compatibility checklist based on the upstream changelog.
 3. Evidence that existing tests pass.
-4. Approval from **two** code owners.
+4. A recorded maintainer assessment and the required `main` checks passing; no second code-owner approval is mandatory.
 
 ---
 
 ## Dependabot configuration
 
-File: `.github/dependabot.yml`
+File: `.github/dependabot.yml` (commented out; the following settings describe the inactive template)
 
 - **Ecosystems**: Maven (backend), npm (frontend), pip (ai-service), GitHub Actions.
 - **Schedule**: spread across the week to avoid a Monday PR flood.
@@ -57,11 +57,11 @@ File: `.github/dependabot.yml`
 
 ### `block-major-upgrades.yml`
 
-Runs on every Dependabot pull request. Detects major version bumps in the PR title/body, posts an explanatory comment, and closes the PR.
+Disabled. The file contains a commented template for detecting and closing major Dependabot PRs.
 
 ### `dependabot-auto-merge.yml`
 
-Runs on Dependabot PRs after the `CI` workflow succeeds. Enables GitHub auto-merge (squash) **only** for patch-level updates (`semver-patch`). Minor updates still require a human review.
+Disabled. The file contains a commented template for patch auto-merge; updates are currently reviewed and merged by @GuixingJia.
 
 ### `dependency-check-nightly.yml`
 
@@ -80,13 +80,13 @@ Runs OWASP dependency-check every Sunday at 02:00 UTC. It is intentionally **not
 
 ## Handling CVEs and security exceptions
 
-1. Check the [nightly OWASP report](https://github.com/hzhan516/JobCopilot/actions/workflows/dependency-check-nightly.yml) or GitHub Security Advisories.
-2. If a CVE has a patched **patch/minor** version, wait for Dependabot to open the PR or manually bump it in a small PR.
+1. Check the [nightly OWASP report](https://github.com/GuixingJia/JobCopilot-GJ/actions/workflows/dependency-check-nightly.yml) or GitHub Security Advisories.
+2. If a CVE has a patched **patch/minor** version, manually bump it in a small PR while Dependabot is disabled.
 3. If the only fix is a **major** version bump:
    - Open a manual PR with a compatibility assessment.
    - Add the CVE ID and severity to the PR description.
    - Add a suppression entry to `backend/owasp-suppressions.xml` **only** if the CVE is a confirmed false-positive.
-   - Obtain two approvals before merging.
+   - Record the maintainer's assessment and pass the required checks before merging.
 
 ### Adding an OWASP suppression
 
@@ -114,18 +114,15 @@ Only add suppressions when you have evidence that the CVE does not affect the pr
 
 | Role | Responsibility |
 |---|---|
-| **Dependabot** | Open patch/minor PRs; ignore major. |
-| `block-major-upgrades.yml` | Close major Dependabot PRs automatically. |
-| `dependabot-auto-merge.yml` | Merge patch PRs after CI passes. |
-| **Code owners** | Review minor PRs within 3 business days. |
-| **Security lead** | Review nightly OWASP reports and drive CVE exceptions. |
+| **@GuixingJia** | Assess updates, review OWASP reports, and merge PRs after required checks pass. |
+| **Dependabot template** | Inactive; retain for a future explicit decision to restore automation. |
+| **Blocking / auto-merge workflows** | Disabled; do not close or merge PRs. |
+| **Contributors** | Provide release notes, compatibility evidence, and regression results for proposed updates. |
 
 ---
 
 ## Success metrics
 
-- Open Dependabot PRs stay below **5** at any time.
-- Patch PRs merge within **24 hours** without human intervention.
-- Minor PRs merge within **3 business days**.
-- Zero major Dependabot PRs remain open longer than 1 hour.
-- No unplanned major version upgrades enter `main`.
+- Each merged update includes a maintainer assessment and passing required checks.
+- Major upgrades include compatibility and regression evidence.
+- Review and merge timing depends on maintainer availability; no automatic merge or fixed turnaround is promised.
