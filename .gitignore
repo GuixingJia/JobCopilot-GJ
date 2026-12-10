@@ -109,3 +109,12 @@ build/
 
 # ── Uploads / Generated files ────────────────
 **/uploads/
+
+# ── AOCI (local cognition / MCP) ───────────────
+/opencode.json
+/opencode.json.backup.*
+/.aoci/
+/aoci.txt
+/aoci.meta.txt
+/aoci.code.txt
+/aoci.database.txt
