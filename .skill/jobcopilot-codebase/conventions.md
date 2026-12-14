@@ -123,11 +123,10 @@ Maven multi-module layout (`backend/pom.xml`):
 | Workflow | File | Purpose |
 |----------|------|---------|
 | **CI** | `.github/workflows/ci.yml` | Backend build/test (JDK 25, Maven), frontend build/test (Node 20, npm), AI service build/test (Python 3.11), Trivy security scan, Docker build/push to GHCR. |
-| **Dependabot low-risk review** | `.github/workflows/dependabot-auto-merge.yml` | Opt-in via `DEPENDABOT_AUTO_MERGE=true`. Reviews isolated allowlisted dev-tool patches after CI, docs and dependency graph checks; squash to `dev` only. |
 | **Dependency Check Nightly** | `.github/workflows/dependency-check-nightly.yml` | OWASP dependency-check every Sunday at 02:00 UTC. |
 | **Qodana** | `.github/workflows/qodana_code_quality.yml` | Static analysis on PRs/pushes to `main` and `releases/*`; skipped for Dependabot. |
 
-`.github/dependabot.yml` schedules weekly version updates to `dev` and ignores SemVer majors. Activation requires a dedicated approved PR after Java 25 observation. See [dependency policy](../../docs/deployment/dependency-management.md) for the separate security and merge switches.
+`.github/dependabot.yml` opens one grouped version PR per ecosystem per month against `dev`. It ignores SemVer majors except for GitHub Actions, and nothing is merged automatically. Activation requires a dedicated approved PR after Java 25 observation. Security updates stay off because they target `main`; see [dependency policy](../../docs/deployment/dependency-management.md) for the monthly manual alert review.
 
 Current CI notes (as observed in `ci.yml`):
 - Backend non-architecture tests run across the complete Maven reactor.

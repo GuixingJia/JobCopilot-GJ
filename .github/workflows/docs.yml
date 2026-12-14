@@ -20,7 +20,5 @@ jobs:
           python-version: '3.11'
       - name: Verify version sources
         run: bash scripts/check-version-sync.sh
-      - name: Test dependency review policy
-        run: node --test .github/scripts/dependabot-review.test.mjs
       - name: Verify repository-local Markdown links
         run: python scripts/check-markdown-links.py

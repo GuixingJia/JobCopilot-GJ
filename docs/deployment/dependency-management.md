@@ -2,7 +2,7 @@
 
 > [English](dependency-management.md) | [简体中文](../i18n/zh-Hans-CN/deployment/dependency-management.md) | [繁體中文](../i18n/zh-Hant-TW/deployment/dependency-management.md)
 
-Dependabot alerts are enabled for [GuixingJia/JobCopilot-GJ](https://github.com/GuixingJia/JobCopilot-GJ). Version PRs, security PRs and automatic review have separate activation steps. Only `dev` can submit a PR to `main`.
+Dependabot alerts are enabled for [GuixingJia/JobCopilot-GJ](https://github.com/GuixingJia/JobCopilot-GJ). Version PRs and security PRs have separate activation steps. Nothing is merged automatically. Only `dev` can submit a PR to `main`.
 
 ---
 
@@ -10,10 +10,10 @@ Dependabot alerts are enabled for [GuixingJia/JobCopilot-GJ](https://github.com/
 
 | Update type | Source | Review required | Auto-merge | Notes |
 |---|---|---|---|---|
-| Isolated tooling patch | Dependabot | Allowlist, diff, dependency graph and checks | Opt-in, `dev` only | See criteria below. |
-| Other patches and minors | Dependabot or manual | Maintainer assessment + required checks | No | Includes runtime dependencies, grouped changes, Maven, Docker and Actions. |
-| **Major** (`X → X+1`) | Manual PR | Compatibility assessment + required checks | No | Include a migration and regression plan. |
-| **CVE emergency fix** | Security alert or security PR | Maintainer assessment + required checks | No | Include impact analysis and a regression plan. |
+| Patches and minors | Dependabot or manual | Maintainer assessment + required checks | No | One grouped PR per ecosystem per month. |
+| **GitHub Actions major** | Dependabot | Maintainer assessment + required checks | No | Included in the monthly Actions PR. |
+| **Other major** (`X → X+1`) | Manual PR | Compatibility assessment + required checks | No | Include a migration and regression plan. |
+| **CVE fix** | Security alert | Maintainer assessment + required checks | No | Manual PR to `dev`. Include impact analysis and a regression plan. |
 
 ---
 
@@ -26,7 +26,7 @@ Major version upgrades can introduce:
 - Unplanned migration work (e.g., Spring Boot major upgrades, React major upgrades).
 - Extra regression testing effort across backend, frontend, and AI service.
 
-All five version-update rules ignore `version-update:semver-major`. No workflow closes PRs based on titles. Check non-SemVer tags and security fixes manually.
+The Maven, npm, pip and Docker rules ignore `version-update:semver-major`. GitHub Actions is the exception: workflows reference Actions by major tag (`@v4`), so a major is the only update that ever appears, and every bump runs CI. The Docker rule also ignores Python base-image minors (for example `python:3.11` → `3.13`), because they are runtime upgrades. No workflow closes PRs based on titles. Check non-SemVer tags and security fixes manually.
 
 If a major upgrade is genuinely required (e.g., to fix a CVE with no patched minor version), open a normal pull request that includes:
 
@@ -39,32 +39,30 @@ If a major upgrade is genuinely required (e.g., to fix a CVE with no patched min
 
 ## Dependabot configuration
 
-After the Java 25 production observation gate passes, restore automation through a dedicated, manually approved PR via `dev` to `main`. GitHub reads [dependabot.yml](../../.github/dependabot.yml) from `main` and can start version checks immediately on merge. Weekly checks target `dev` at 09:00 America/Phoenix:
+After the Java 25 production observation gate passes, restore automation through a dedicated, manually approved PR via `dev` to `main`. GitHub reads [dependabot.yml](../../.github/dependabot.yml) from `main` and can start version checks immediately on merge.
 
-| Day | Ecosystem | Open version PR limit |
-|---|---|---:|
-| Monday | Maven (`backend`) | 2 |
-| Tuesday | npm (`frontend`) | 2 |
-| Wednesday | pip (`ai-service`) | 2 |
-| Thursday | GitHub Actions | 1 |
-| Friday | Dockerfiles (`backend`, `frontend`, `ai-service`, `middleware/postgres`) | 1 |
+Checks run monthly, on the first day of the month at 09:00 America/Phoenix, and target `dev`. Each ecosystem puts all of its updates into one grouped PR, so expect at most five PRs a month:
 
-Related packages are grouped. Maven, npm and pip version updates have a seven-day cooldown. Security updates have their own limits and target `main` when enabled separately in repository security settings. Reproduce the fix in a small PR to `dev`, then promote `dev` to `main` and verify the alert closes.
+- Maven (`backend`)
+- npm (`frontend`)
+- pip (`ai-service`)
+- GitHub Actions
+- Dockerfiles (`backend`, `frontend`, `ai-service`, `middleware/postgres`)
+
+Maven, npm and pip version updates have a seven-day cooldown. Review each grouped PR as a whole and merge it once the required checks pass. If one package in the group breaks the build, add an `ignore` entry for that version and let Dependabot rebuild the group.
+
+### Security updates
+
+GitHub security updates stay disabled. They always target the default branch (`main`), and `main` only accepts PRs from `dev`. Version updates only bump direct dependencies and skip blocked majors, so two kinds of fixes never arrive as a PR:
+
+- Fixes in transitive dependencies (for example a package pulled in by another package's lockfile entry).
+- Fixes that need a major upgrade.
+
+Review open [Dependabot alerts](https://github.com/GuixingJia/JobCopilot-GJ/security/dependabot) at least once a month. Reproduce each fix in a small PR to `dev`, then promote `dev` to `main` and verify the alert closes.
 
 ---
 
 ## Automated workflows
-
-### `dependabot-auto-merge.yml`
-
-Off by default. After rollout, enable the workflow in Actions, allow GitHub Actions to create and approve PRs in repository settings, and set the Actions variable `DEPENDABOT_AUTO_MERGE=true` last. Unset it to stop new automatic reviews. The workflow approves and squashes an exact SHA directly; GitHub's repository-wide auto-merge queue is not needed.
-
-The [review script](../../.github/scripts/dependabot-review.mjs) runs from the default branch without running PR code. Only a single verified Dependabot commit directly on current `dev` can qualify. It must change exactly one stable patch version (major ≥ 1) in one file:
-
-- `frontend/package-lock.json`: `prettier`, `eslint-config-prettier` or `@types/file-saver`; only version, npm registry tarball and SHA-512 integrity may change.
-- `ai-service/requirements-dev.txt`: `black` or `pytest-timeout`; only the pinned version may change.
-
-GitHub's dependency graph must confirm the same development-only replacement with no known advisory on the new version. Both CI and documentation runs must succeed for that PR and SHA, including all three service jobs, Security Scan and `documentation-version`. Missing evidence, requested changes or a `hold`, `manual-review` or `do-not-merge` label prevent automation. Spring Boot, Hibernate, LiteLLM, PyTorch and React always require manual review, even for patches.
 
 ### `dependency-check-nightly.yml`
 
@@ -125,6 +123,6 @@ Only add suppressions when you have evidence that the CVE does not affect the pr
 
 ## Success metrics
 
-- Each merged update includes a maintainer assessment or a recorded automated review and passing required checks.
+- Each merged update includes a maintainer assessment and passing required checks.
 - Major upgrades include compatibility and regression evidence.
 - Manual review timing depends on maintainer availability.

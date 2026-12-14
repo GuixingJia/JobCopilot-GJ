@@ -1,16 +1,15 @@
-# Activate via a dedicated, manually approved PR after the Java 25 observation gate.
-# Version PRs go to dev. GitHub security updates always target the default branch.
+# Merging this file into main activates Dependabot at once: do it only after the
+# Java 25 observation gate passes. Each ecosystem opens one grouped version PR a
+# month against dev. GitHub security updates stay off because they target main.
 version: 2
 updates:
   - package-ecosystem: maven
     directory: /backend
     target-branch: dev
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: America/Phoenix
-    open-pull-requests-limit: 2
     cooldown:
       default-days: 7
     commit-message:
@@ -19,22 +18,16 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
     groups:
-      spring:
-        patterns: ["org.springframework:*", "org.springframework.boot:*", "org.springframework.security:*"]
-      persistence:
-        patterns: ["org.hibernate.orm:*", "org.postgresql:*", "com.pgvector:*"]
-      documents:
-        patterns: ["org.apache.pdfbox:*", "com.itextpdf:*", "com.github.librepdf:*"]
+      maven:
+        patterns: ["*"]
 
   - package-ecosystem: npm
     directory: /frontend
     target-branch: dev
     schedule:
-      interval: weekly
-      day: tuesday
+      interval: monthly
       time: "09:00"
       timezone: America/Phoenix
-    open-pull-requests-limit: 2
     versioning-strategy: increase-if-necessary
     cooldown:
       default-days: 7
@@ -44,24 +37,16 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
     groups:
-      react:
-        patterns: ["react", "react-dom", "react-router*", "@types/react", "@types/react-dom"]
-      ui:
-        patterns: ["@radix-ui/*", "tailwind*", "lucide-react"]
-      frontend-tests:
-        patterns: ["vitest", "@vitest/*", "@testing-library/*", "happy-dom"]
-      i18n:
-        patterns: ["i18next*", "react-i18next"]
+      npm:
+        patterns: ["*"]
 
   - package-ecosystem: pip
     directory: /ai-service
     target-branch: dev
     schedule:
-      interval: weekly
-      day: wednesday
+      interval: monthly
       time: "09:00"
       timezone: America/Phoenix
-    open-pull-requests-limit: 2
     cooldown:
       default-days: 7
     commit-message:
@@ -70,44 +55,38 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
     groups:
-      ml:
-        patterns: ["torch*", "transformers", "sentence-transformers", "numpy", "scikit-learn", "lightgbm"]
-      web:
-        patterns: ["fastapi", "uvicorn", "pydantic*", "starlette"]
-      python-tests:
-        patterns: ["pytest", "pytest-asyncio", "pytest-cov", "respx"]
+      pip:
+        patterns: ["*"]
 
+  # Actions are pinned to major tags, so majors are the updates that matter.
   - package-ecosystem: github-actions
     directory: /
     target-branch: dev
     schedule:
-      interval: weekly
-      day: thursday
+      interval: monthly
       time: "09:00"
       timezone: America/Phoenix
-    open-pull-requests-limit: 1
     commit-message:
       prefix: "chore(deps)"
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
     groups:
       github-actions:
-        patterns: ["actions/*"]
-      docker-actions:
-        patterns: ["docker/*"]
+        patterns: ["*"]
 
   - package-ecosystem: docker
     directories: ["/backend", "/frontend", "/ai-service", "/middleware/postgres"]
     target-branch: dev
     schedule:
-      interval: weekly
-      day: friday
+      interval: monthly
       time: "09:00"
       timezone: America/Phoenix
-    open-pull-requests-limit: 1
     commit-message:
       prefix: "chore(deps)"
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # A Python minor (3.11 -> 3.13) is a runtime upgrade: change it by hand.
+      - dependency-name: "*python"
+        update-types: ["version-update:semver-minor"]
+    groups:
+      docker:
+        patterns: ["*"]
