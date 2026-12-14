@@ -37,7 +37,11 @@
         <pgvector.version>0.1.6</pgvector.version>
         <lombok.version>1.18.46</lombok.version>
         <mapstruct.version>1.6.3</mapstruct.version>
-        <minio.version>8.5.17</minio.version>
+        <minio.version>8.6.0</minio.version>
+        <!-- MinIO 8.6.0 依赖 okhttp 5.x。Maven Central 上的 okhttp 5.x 主构件只含 KMP 元数据，
+             JVM 类位于 okhttp-jvm，且以 Kotlin 2.2 编译；版本与 minio 8.6.0 的声明保持一致。 -->
+        <okhttp.version>5.1.0</okhttp.version>
+        <okhttp-kotlin-stdlib.version>2.2.0</okhttp-kotlin-stdlib.version>
         <shedlock.version>6.10.0</shedlock.version>
 
         <!-- API Docs -->
@@ -127,6 +131,33 @@
                 <groupId>io.minio</groupId>
                 <artifactId>minio</artifactId>
                 <version>${minio.version}</version>
+                <exclusions>
+                    <!-- 空的 KMP 元数据构件；由下方 okhttp-jvm 提供实际类 -->
+                    <exclusion>
+                        <groupId>com.squareup.okhttp3</groupId>
+                        <artifactId>okhttp</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <dependency>
+                <groupId>com.squareup.okhttp3</groupId>
+                <artifactId>okhttp-jvm</artifactId>
+                <version>${okhttp.version}</version>
+            </dependency>
+            <!-- 覆盖 Spring Boot BOM 管理的 kotlin-stdlib 1.9.25：项目无 Kotlin 代码，
+                 唯一使用者是 okhttp-jvm / okio-jvm，二者要求 Kotlin 2.2 标准库 -->
+            <dependency>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-stdlib</artifactId>
+                <version>${okhttp-kotlin-stdlib.version}</version>
+                <exclusions>
+                    <!-- kotlin-stdlib 只在编译期需要的 annotations 13.0 会因路径更近而覆盖项目依赖的
+                         24.x（不支持 TYPE_USE），导致 @NotNull 编译失败 -->
+                    <exclusion>
+                        <groupId>org.jetbrains</groupId>
+                        <artifactId>annotations</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
 
             <!-- ShedLock - distributed scheduler locking -->
