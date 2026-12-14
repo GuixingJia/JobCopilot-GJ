@@ -3,7 +3,6 @@ from pathlib import Path
 
 from app.schemas import AiResultEvent, ConversationRequestCommand
 
-
 CONTRACT_ROOT = Path(__file__).resolve().parents[2] / "contracts" / "ai-chat" / "v1"
 
 

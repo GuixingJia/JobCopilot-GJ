@@ -95,6 +95,52 @@ def test_extract_text_from_pdf(mock_reader_class):
     assert result == "Page 1 text\nPage 2 text"
 
 
+def _build_pdf(*page_texts: str) -> bytes:
+    """Build a minimal valid PDF with one Helvetica text line per page."""
+    page_count = len(page_texts)
+    font_id = 3 + 2 * page_count
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [%s] /Count %d >>"
+        % (b" ".join(b"%d 0 R" % (3 + 2 * i) for i in range(page_count)), page_count),
+    ]
+    for index, text in enumerate(page_texts):
+        content = b"BT /F1 24 Tf 72 720 Td (%s) Tj ET" % text.encode("ascii")
+        objects.append(
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+            b"/Contents %d 0 R /Resources << /Font << /F1 %d 0 R >> >> >>"
+            % (4 + 2 * index, font_id)
+        )
+        objects.append(
+            b"<< /Length %d >>\nstream\n%s\nendstream" % (len(content), content)
+        )
+    objects.append(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+
+    pdf = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for number, body in enumerate(objects, start=1):
+        offsets.append(len(pdf))
+        pdf += b"%d 0 obj\n%s\nendobj\n" % (number, body)
+    xref_offset = len(pdf)
+    pdf += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
+    for offset in offsets:
+        pdf += b"%010d 00000 n \n" % offset
+    pdf += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (
+        len(objects) + 1,
+        xref_offset,
+    )
+    return bytes(pdf)
+
+
+def test_extract_text_from_real_pdf():
+    # Parses an actual PDF (no PdfReader mock) so pypdf upgrades are exercised.
+    pdf_bytes = _build_pdf("Senior Python Engineer", "Kubernetes and FastAPI")
+
+    result = _extract_text_from_pdf(pdf_bytes)
+
+    assert result == "Senior Python Engineer\nKubernetes and FastAPI"
+
+
 def test_extract_text_from_docx():
     xml_content = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">

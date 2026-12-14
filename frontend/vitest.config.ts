@@ -17,6 +17,9 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html', 'lcov'],
+      // Vitest 4 removed `coverage.all`; list sources explicitly so files that
+      // no test imports still count toward the reported coverage.
+      include: ['src/**/*.{ts,tsx}'],
       exclude: [
         'node_modules/',
         'dist/',
