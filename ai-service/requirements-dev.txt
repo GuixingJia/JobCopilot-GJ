@@ -3,7 +3,7 @@
 
 # Linter / Formatter
 ruff==0.8.4
-black==24.10.0
+black==26.12.0
 
 # pytest 插件
 pytest-timeout==2.3.1
