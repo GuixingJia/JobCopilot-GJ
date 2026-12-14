@@ -102,10 +102,20 @@ build/
 /notes/
 /docs/requirement/
 /ProjectFiles
-/tempReviewDocs
+/.local-artifacts/
 
 # ── Helm / K8s local overrides ───────────────
 /docs/deployment/k8s/helm/resume-assistant/minimal.yaml
 
 # ── Uploads / Generated files ────────────────
 **/uploads/
+
+# ── AOCI (local cognition / MCP) ───────────────
+/opencode.json
+/.mcp.json
+/opencode.json.backup.*
+/.aoci/
+/aoci.txt
+/aoci.meta.txt
+/aoci.code.txt
+/aoci.database.txt
