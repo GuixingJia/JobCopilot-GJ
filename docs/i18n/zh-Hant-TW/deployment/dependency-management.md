@@ -2,54 +2,36 @@
 
 > [English](../../../deployment/dependency-management.md) | [简体中文](../../zh-Hans-CN/deployment/dependency-management.md) | [繁體中文](dependency-management.md)
 
-本儲存庫 [GuixingJia/JobCopilot-GJ](https://github.com/GuixingJia/JobCopilot-GJ) 由 @GuixingJia 獨立維護。Dependabot 設定目前全部註解，主版本攔截與自動合併工作流程均已停用；相依套件更新透過人工審查的 PR 處理。
+[GuixingJia/JobCopilot-GJ](https://github.com/GuixingJia/JobCopilot-GJ) 已啟用 Dependabot 漏洞警示。例行更新 PR、安全更新 PR 與自動審查分別啟用。`main` 只接受本儲存庫 `dev` 發起的 PR。
 
-## 策略概覽
+## 例行更新
 
-| 更新類型 | 來源 | 審查要求 | 自動合併 | 說明 |
-| --- | --- | --- | --- | --- |
-| 修補版本 | 手動 PR | 維護者評估 + 必需檢查 | 否 | 低風險安全與錯誤修復。 |
-| 次版本 | 手動 PR | 維護者評估 + 必需檢查 | 否 | 檢查 release notes 的行為變更。 |
-| 主版本 | 手動 PR | 相容性評估 + 必需檢查 | 否 | 附遷移與回歸計畫。 |
-| CVE 緊急修復 | 手動 PR | 維護者評估 + 必需檢查 | 否 | 附影響分析與回歸計畫。 |
+Java 25 正式環境觀察期通過後，提交獨立 PR，由維護者人工核准，經 `dev` 合併至 `main`。GitHub 從 `main` 讀取 `.github/dependabot.yml`，合併後可能立即檢查。之後每週依 `America/Phoenix` 時間 09:00 檢查，目標分支為 `dev`。
 
-## 為何阻止 Dependabot 主版本升級
+| 日期 | 生態系 | 同時開啟的例行 PR 上限 |
+| --- | --- | ---: |
+| 週一 | Maven（`backend`） | 2 |
+| 週二 | npm（`frontend`） | 2 |
+| 週三 | pip（`ai-service`） | 2 |
+| 週四 | GitHub Actions | 1 |
+| 週五 | Dockerfile（`backend`、`frontend`、`ai-service`、`middleware/postgres`） | 1 |
 
-主版本可能帶來破壞性 API、傳遞相依衝突、計畫外遷移和跨服務回歸成本。保留的 Dependabot 範本會忽略 `semver-major`，但目前未啟用；已停用的工作流程不會自動關閉 PR。
+相關套件分組更新。Maven、npm 和 pip 例行更新等待新版本發布滿 7 天。五類規則均忽略 SemVer 主版本升級，不依標題自動關閉 PR。非標準版本標籤、次版本、主版本、批次變更、Maven、Docker、Actions 與執行階段相依套件均需人工審查。Spring Boot、Hibernate、LiteLLM、PyTorch、React 即使只升修補版本也需人工審查。
 
-確需主版本升級時，一般 PR 必須包含：明確原因、依上游變更日誌整理的相容清單、既有測試通過證據，以及維護者評估和必需檢查通過的證據；不強制要求第二位程式碼擁有者核准。
+## 低風險自動審查
 
-## Dependabot 設定
+預設關閉。上線後在 Actions 啟用 `dependabot-auto-merge.yml`，在儲存庫設定允許 GitHub Actions 建立及核准 PR，最後設定 Actions 變數 `DEPENDABOT_AUTO_MERGE=true`。刪除變數即可停止新的自動審查。工作流程直接核准並 squash 合併指定提交至 `dev`，無需啟用儲存庫層級的自動合併。
 
-設定檔：`.github/dependabot.yml`（目前全部註解；以下為未啟用範本的設定）
+`.github/scripts/dependabot-review.mjs` 只從預設分支執行，不執行 PR 程式碼。僅接受本儲存庫 Dependabot 以最新 `dev` 建立的單一簽章已驗證提交，且只允許一個檔案中一個穩定版本的修補號遞增（主版本至少為 1）：
 
-- Maven、npm、pip 與 GitHub Actions 分別於週一至週四檢查。
-- 所有生態系合計最多開啟 10 個 PR。
-- 忽略 `version-update:semver-major`。
-- 使用自動 rebase 降低人工維護成本。
+- `frontend/package-lock.json`：僅 `prettier`、`eslint-config-prettier`、`@types/file-saver`，只能變更版本、npm 官方套件網址與 SHA-512 驗證值。
+- `ai-service/requirements-dev.txt`：僅 `black`、`pytest-timeout`，只能變更精確版本號。
 
-## 自動化工作流程
+GitHub 相依性圖必須確認同一開發套件的替換，新版本無已知漏洞。同一 PR 和提交的 CI、文件工作流程均須成功，包括後端、前端、AI 服務、Security Scan 和 `documentation-version`。證據不足、有人要求修改或加上 `hold`、`manual-review`、`do-not-merge` 標籤時不自動合併。
 
-- `block-major-upgrades.yml`：已停用，保留註解範本，不會關閉 PR。
-- `dependabot-auto-merge.yml`：已停用，所有更新由 @GuixingJia 評估後合併。
-- `dependency-check-nightly.yml`：每週日 02:00 UTC 執行 OWASP dependency-check 並上傳報告。
+## 安全更新與例外
 
-## 相依套件 PR 的 CI 行為
-
-- 每個 Dependabot PR 都執行一般測試、lint 與型別檢查。
-- Dependabot PR 略過 Docker 建置與 Qodana。
-- OWASP dependency-check 僅在夜間任務執行，避免暫時性誤報阻擋一般 PR。
-
-## CVE 與安全例外
-
-1. 查看夜間 OWASP 報告或 GitHub Security Advisories。
-2. 若修補/次版本已有修正，在 Dependabot 停用期間提交小型手動 PR。
-3. 若只能升級主版本，提交相容性評估、CVE ID 與嚴重度，記錄維護者評估，並通過必需檢查。
-4. 僅在確認誤報時修改 `backend/owasp-suppressions.xml`，且必須記錄理由與上游依據。
-
-## 職責與指標
-
-- @GuixingJia：評估更新、檢查 OWASP 報告，並在必需檢查通過後合併。
-- Dependabot 與自動化範本：保持停用，恢復自動化需另行決定。
-- 貢獻者：提供變更日誌、相容性證據與回歸結果。
-- 處理時間取決於維護者的可用時間，不承諾自動合併或固定處理時限。
+- 安全更新 PR 在儲存庫安全設定中另行啟用，單獨計數，目標為 `main`。由維護者在 `dev` 的小型 PR 中套用修正，人工審查後經 `dev` 合併至 `main`，確認警示解除。緊急修正無需等待週檢。
+- 主版本升級需說明原因、上游變更、相容性、遷移方案及迴歸結果。涉及 CVE 時記錄編號、嚴重度與影響，保留維護者評估及必要檢查結果。
+- Dependabot PR 略過 Docker 建置及 Qodana，映像檔變更需人工驗證。Trivy 僅供參考。`dependency-check-nightly.yml` 每週日 02:00 UTC 執行 OWASP 檢查並上傳報告，由 @GuixingJia 審閱。
+- 僅在確認誤報時修改 `backend/owasp-suppressions.xml`，並記錄 CVE、理由及上游依據。

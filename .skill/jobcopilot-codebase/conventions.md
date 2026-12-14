@@ -4,8 +4,8 @@
 
 - **Language**: Code comments and docs in English; user-facing text in `en` / `zh-Hans` / `zh-Hant` (see `frontend/src/locales/`).
 - **Git**: Conventional Commits (`feat(scope):`, `fix(scope):`, `chore(deps):`, etc.) using `.gitmessage` as the commit template.
-- **Branching**: Short-lived branches off `main` per `docs/BRANCHING_AND_COMMITS.md`. Naming: `feat/`, `fix/`, `hotfix/`, `chore/`, `docs/`, `refactor/`, `test/`, `perf/`, `ci/`, `style/`.
-- **CI triggers**: `push` and `pull_request` to `main` and `develop` (`.github/workflows/ci.yml`).
+- **Branching**: Target `dev` with short-lived branches; only `dev` may open a mergeable PR to `main`. Naming: `feat/`, `fix/`, `hotfix/`, `chore/`, `docs/`, `refactor/`, `test/`, `perf/`, `ci/`, `style/`.
+- **CI triggers**: `push` to `main` and `develop`; `pull_request` to `main`, `dev` and `develop` (`.github/workflows/ci.yml`).
 
 ## Backend (Java)
 
@@ -123,12 +123,11 @@ Maven multi-module layout (`backend/pom.xml`):
 | Workflow | File | Purpose |
 |----------|------|---------|
 | **CI** | `.github/workflows/ci.yml` | Backend build/test (JDK 25, Maven), frontend build/test (Node 20, npm), AI service build/test (Python 3.11), Trivy security scan, Docker build/push to GHCR. |
-| **Dependabot Auto-Merge** | `.github/workflows/dependabot-auto-merge.yml` | (FROZEN) Disabled during Java 25 upgrade. Enables auto-merge for Dependabot patch updates; comments on minor updates. |
+| **Dependabot low-risk review** | `.github/workflows/dependabot-auto-merge.yml` | Opt-in via `DEPENDABOT_AUTO_MERGE=true`. Reviews isolated allowlisted dev-tool patches after CI, docs and dependency graph checks; squash to `dev` only. |
 | **Dependency Check Nightly** | `.github/workflows/dependency-check-nightly.yml` | OWASP dependency-check every Sunday at 02:00 UTC. |
 | **Qodana** | `.github/workflows/qodana_code_quality.yml` | Static analysis on PRs/pushes to `main` and `releases/*`; skipped for Dependabot. |
-| **Block Major Upgrades** | `.github/workflows/block-major-upgrades.yml` | (FROZEN) Disabled during Java 25 upgrade. Detects and closes Dependabot major-version bump PRs. |
 
-Dependabot configuration (`.github/dependabot.yml`) is currently **frozen** (commented out) during the Java 25 upgrade to prevent automated PR activity.
+`.github/dependabot.yml` schedules weekly version updates to `dev` and ignores SemVer majors. Activation requires a dedicated approved PR after Java 25 observation. See [dependency policy](../../docs/deployment/dependency-management.md) for the separate security and merge switches.
 
 Current CI notes (as observed in `ci.yml`):
 - Backend non-architecture tests run across the complete Maven reactor.
